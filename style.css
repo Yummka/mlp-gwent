@@ -1109,11 +1109,23 @@ html, body {
 
 /* Горизонтальный экран телефона (малая высота) */
 @media (max-height: 540px) {
+/* Запрет выделения текста и меню «Скопировать / Перевести» на телефоне */
+html, body, .board, .card, .card *, .big-card, .big-card *, button, img {
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-user-drag: none;
+}
+
+/* В горизонтальном режиме на телефоне НЕ растягиваем стол — держим нормальные пропорции */
+@media (max-height: 540px) {
   .board {
-    width: 100vw;
-    height: 100dvh;
-    aspect-ratio: auto;
+    width: min(100vw, calc(100dvh * 1697 / 927));
+    height: auto;
+    aspect-ratio: 1697 / 927;
   }
+}
 
   .card-preview-overlay {
     flex-direction: row;

@@ -8,6 +8,7 @@ let toastTimer = null;
 
 // Первый клик запускает музыку
 document.addEventListener("pointerdown", () => SoundManager.tryStartMusic(), { once: true });
+document.addEventListener("selectstart", (e) => e.preventDefault());
 
 // Мини-кнопки справа в центре
 document.getElementById("btn-music").addEventListener("click", (e) => {
@@ -1149,6 +1150,7 @@ function createCardElement(card, displayedPower, powerClass) {
     longPressTriggered = false;
     pressTimer = setTimeout(() => {
       longPressTriggered = true;
+      if (window.getSelection) window.getSelection().removeAllRanges();
       openBigCardPreview(card, displayedPower);
     }, 450);
   }, { passive: true });
@@ -1168,7 +1170,7 @@ function createCardElement(card, displayedPower, powerClass) {
       longPressTriggered = false;
     }
   }, true);
-  
+
   return el;
 }
 
