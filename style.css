@@ -1,0 +1,1064 @@
+* {
+
+
+
+
+
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  user-select: none;
+  font-family: "Philosopher", "Segoe UI", serif;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: linear-gradient(90deg, #634241 0%, #634241 25%, #7a5e85 75%, #7a5e85 100%);
+  color: #f7eed6;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+/* ГЛАВНЫЙ СТОЛ ВО ВЕСЬ ЭКРАН */
+.board {
+  position: relative;
+  width: min(100vw, calc(100vh * 1697 / 927));
+  aspect-ratio: 1697 / 927;
+  background: #3d2a24 url("board.png") center / 100% 100% no-repeat;
+  overflow: hidden;
+}
+
+@media (min-aspect-ratio: 16/10) and (max-aspect-ratio: 2/1) {
+  .board {
+    width: 100vw;
+    height: 100vh;
+    aspect-ratio: auto;
+  }
+}
+
+/* ВСПЛЫВАЮЩЕЕ УВЕДОМЛЕНИЕ ПОВЕРХ СТОЛА */
+.toast-banner {
+  position: absolute;
+  top: 1.6%;
+  left: 55%;
+  transform: translateX(-50%);
+  z-index: 40;
+  pointer-events: none;
+  background: rgba(24, 15, 36, 0.9);
+  border: 2px solid #d4af37;
+  border-radius: 20px;
+  padding: 6px 16px;
+  font-size: clamp(11px, 0.9vw, 14px);
+  color: #ffe8a3;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.6);
+  transition: opacity 0.3s;
+  max-width: 55%;
+  text-align: center;
+}
+
+.toast-banner.hidden-toast {
+  opacity: 0;
+}
+
+/* ЛИДЕРЫ */
+.leader-slot {
+  position: absolute;
+  left: 5.2%;
+  width: 7.7%;
+  height: 18.1%;
+  background: rgba(25, 14, 42, 0.2);
+  border: 2px solid transparent;
+  border-radius: 6px;
+  color: #fff;
+  padding: 4px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  text-align: center;
+  gap: 2px;
+  transition: 0.15s;
+}
+
+#bot-leader { top: 3.9%; }
+#player-leader { top: 77.5%; }
+
+.leader-slot.clickable:hover:not(.used) {
+  border-color: #72efdd;
+  box-shadow: 0 0 14px rgba(114, 239, 221, 0.65);
+  cursor: pointer;
+}
+
+.leader-slot.used {
+  background: rgba(15, 10, 20, 0.72);
+  opacity: 0.6;
+}
+
+.slot-label {
+  font-size: clamp(8px, 0.65vw, 11px);
+  color: #f5d87c;
+  background: rgba(20, 12, 30, 0.78);
+  padding: 1px 5px;
+  border-radius: 4px;
+}
+
+.leader-slot small {
+  font-size: clamp(8px, 0.62vw, 10px);
+  line-height: 1.1;
+  background: rgba(20, 12, 30, 0.82);
+  padding: 2px 4px;
+  border-radius: 4px;
+}
+
+/* ПАНЕЛИ ОЧКОВ И ЖИЗНЕЙ СЛЕВА */
+.hud-box {
+  position: absolute;
+  left: 0.9%;
+  width: 16.9%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+  padding: 4px 6px;
+  background: rgba(28, 16, 22, 0.45);
+  border-radius: 8px;
+}
+
+.bot-hud { top: 23.6%; height: 11.6%; }
+.player-hud { top: 63.8%; height: 11.8%; }
+
+.hud-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 4px;
+}
+
+.faction-tag {
+  font-size: clamp(9px, 0.7vw, 11px);
+  color: #ffd57e;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.status-badge {
+  font-size: clamp(8px, 0.65vw, 11px);
+  padding: 2px 7px;
+  border-radius: 10px;
+  background: #2c1e1a;
+  white-space: nowrap;
+}
+
+.status-badge.active { background: #2f7d44; }
+.status-badge.passed { background: #8a3434; }
+
+.stats-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.total-score {
+  background: #221713;
+  border: 2px solid #d4af37;
+  border-radius: 50%;
+  width: clamp(28px, 2.5vw, 40px);
+  height: clamp(28px, 2.5vw, 40px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: clamp(13px, 1.2vw, 19px);
+  font-weight: bold;
+  flex-shrink: 0;
+}
+
+.gems { display: flex; gap: 5px; }
+
+.gem {
+  width: clamp(12px, 1.1vw, 17px);
+  height: clamp(12px, 1.1vw, 17px);
+  border-radius: 50%;
+  background: #e03c5d;
+  border: 2px solid #ffd57e;
+}
+
+.gem.lost {
+  background: #332727;
+  border-color: #665;
+}
+
+.pass-btn {
+  padding: 4px 10px;
+  background: #9e2a2b;
+  color: #fff;
+  border: 2px solid #e09f3e;
+  border-radius: 6px;
+  font-weight: bold;
+  font-size: clamp(9px, 0.75vw, 12px);
+  cursor: pointer;
+}
+
+.pass-btn:hover:not(:disabled) { background: #bc3637; }
+.pass-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+/* ПОГОДА */
+.weather-slot {
+  position: absolute;
+  left: 1.65%;
+  top: 37.3%;
+  width: 15.0%;
+  height: 25.2%;
+  border-radius: 12px;
+  padding: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.weather-cards {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  justify-content: center;
+  font-size: clamp(10px, 0.8vw, 13px);
+  color: #d8c6b8;
+}
+
+.weather-pill {
+  background: rgba(34, 77, 114, 0.9);
+  padding: 4px 8px;
+  border-radius: 6px;
+  border: 1px solid #9bd0ff;
+  color: #fff;
+}
+
+/* 6 РЯДОВ СТОЛА */
+.battle-row {
+  position: absolute;
+  left: 22.3%;
+  width: 66.0%;
+  height: 13.3%;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  transition: 0.15s;
+}
+
+.battle-row .card-nameplate span {
+  font-size: clamp(5.5px, 0.48vw, 8.2px);
+}
+
+.row-bot-siege     { top: 0.6%; }
+.row-bot-ranged    { top: 14.4%; }
+.row-bot-melee     { top: 28.4%; }
+.row-player-melee  { top: 42.4%; }
+.row-player-ranged { top: 56.5%; }
+.row-player-siege  { top: 70.5%; }
+
+/* Слои погоды внутри рамки ряда */
+.weather-fx {
+  position: absolute;
+  left: 0.2%;
+  right: -2.8%;
+  top: -14%;
+  bottom: -14%;
+  overflow: hidden;
+  border-radius: 12px;
+  pointer-events: none;
+
+  -webkit-mask-image:
+    linear-gradient(to right, transparent 0%, #000 5%, #000 95%, transparent 100%),
+    linear-gradient(to bottom, transparent 0%, #000 15%, #000 85%, transparent 100%);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    linear-gradient(to right, transparent 0%, #000 5%, #000 95%, transparent 100%),
+    linear-gradient(to bottom, transparent 0%, #000 15%, #000 85%, transparent 100%);
+  mask-composite: intersect;
+}
+
+.weather-fx-back  { z-index: 1; }
+.weather-fx-front { z-index: 4; }
+
+.row-bot-siege .weather-fx     { top: -12%; bottom: -15%; }
+.row-bot-ranged .weather-fx    { top: -11%; bottom: -16%; }
+.row-bot-melee .weather-fx     { top: -13%; bottom: -15%; }
+.row-player-melee .weather-fx  { top: -13%; bottom: -15%; }
+.row-player-ranged .weather-fx { top: -17%; bottom: -11%; }
+.row-player-siege .weather-fx  { top: -16%; bottom: -12%; }
+
+/* 🌧️ Плывущие тучки ПОВЕРХ дождя */
+.rain-cloud {
+  display: none;
+  position: absolute;
+  top: 0%;
+  height: 40%;
+  width: auto;
+  z-index: 5;
+  pointer-events: none;
+  opacity: 0.78;
+}
+
+@keyframes cloudDrift {
+  0%   { left: -22%; }
+  100% { left: 104%; }
+}
+
+.battle-row[data-row="siege"].weather-active .rain-cloud {
+  display: block;
+}
+
+.rain-cloud.c1 { top: -1%; height: 42%; animation: cloudDrift 21s linear infinite; animation-delay: -2s; }
+.rain-cloud.c2 { top: 4%;  height: 34%; animation: cloudDrift 27s linear infinite; animation-delay: -11s; transform: scaleX(-1); }
+.rain-cloud.c3 { top: 1%;  height: 38%; animation: cloudDrift 24s linear infinite; animation-delay: -18s; }
+
+.row-player-siege .rain-cloud.c1 { animation-delay: -8s; }
+.row-player-siege .rain-cloud.c2 { animation-delay: -19s; }
+.row-player-siege .rain-cloud.c3 { animation-delay: -3s; }
+
+/* ❄️ ВЕНДИГО В МОРОЗЕ */
+.windigo-spirit {
+  display: none;
+  position: absolute;
+  top: 16%;
+  height: 66%;
+  width: auto;
+  z-index: 5;
+  pointer-events: none;
+  filter: drop-shadow(0 0 8px rgba(130, 235, 255, 0.8));
+}
+
+@keyframes windigoGallopRight {
+  0%   { left: -22%; opacity: 0;    transform: translateY(8px) rotate(-6deg) scale(0.88); }
+  10%  { opacity: 0.72; }
+  30%  { transform: translateY(-9px) rotate(4deg) scale(0.98); }
+  55%  { transform: translateY(6px) rotate(-5deg) scale(0.93); }
+  80%  { transform: translateY(-7px) rotate(4deg) scale(0.98); }
+  90%  { opacity: 0.72; }
+  100% { left: 108%; opacity: 0;    transform: translateY(4px) rotate(2deg) scale(0.9); }
+}
+
+@keyframes windigoGallopLeft {
+  0%   { left: 108%; opacity: 0;    transform: scaleX(-1) translateY(8px) rotate(-6deg) scale(0.88); }
+  10%  { opacity: 0.72; }
+  32%  { transform: scaleX(-1) translateY(-9px) rotate(5deg) scale(0.98); }
+  60%  { transform: scaleX(-1) translateY(6px) rotate(-5deg) scale(0.93); }
+  82%  { transform: scaleX(-1) translateY(-7px) rotate(4deg) scale(0.98); }
+  90%  { opacity: 0.72; }
+  100% { left: -22%; opacity: 0;    transform: scaleX(-1) translateY(5px) rotate(2deg) scale(0.9); }
+}
+
+.row-player-melee.weather-active .windigo-spirit {
+  display: block;
+  animation: windigoGallopRight 7.2s ease-in-out infinite;
+}
+
+.row-bot-melee.weather-active .windigo-spirit {
+  display: block;
+  animation: windigoGallopLeft 6.1s ease-in-out infinite;
+  animation-delay: -2.4s;
+}
+
+/* ☀️ ЯСНОЕ НЕБО */
+.clear-sky-fx {
+  position: absolute;
+  inset: 0;
+  z-index: 45;
+  pointer-events: none;
+  opacity: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle at 55% 48%, rgba(255, 230, 130, 0.45) 0%, rgba(255, 195, 70, 0.14) 45%, transparent 75%);
+}
+
+.clear-sky-sun {
+  width: 24%;
+  height: auto;
+  filter: drop-shadow(0 0 35px rgba(255, 220, 100, 0.9));
+}
+
+@keyframes clearSkyBloom {
+  0%   { opacity: 0; transform: scale(0.7); }
+  25%  { opacity: 1; transform: scale(1.04); }
+  100% { opacity: 0; transform: scale(1.22); }
+}
+
+@keyframes sunSpin {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(22deg); }
+}
+
+.clear-sky-fx.active {
+  animation: clearSkyBloom 1.8s ease-out forwards;
+}
+
+.clear-sky-fx.active .clear-sky-sun {
+  animation: sunSpin 1.8s ease-out forwards;
+}
+
+.weather-back,
+.weather-front {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 0.45s ease;
+  pointer-events: none;
+}
+
+.weather-back  { z-index: 1; }
+.row-cards     { position: relative; z-index: 3; }
+.weather-front { z-index: 4; }
+.row-score     { z-index: 6; }
+
+/* ❄️ МОРОЗ */
+.battle-row[data-row="melee"].weather-active .weather-back {
+  opacity: 0.92;
+  background: rgba(70, 150, 230, 0.18) url("frost.png") center / 100% 100% no-repeat;
+}
+
+@keyframes snowFall {
+  from { background-position: 0 0; }
+  to   { background-position: 125px 127px; }
+}
+
+.battle-row[data-row="melee"].weather-active .weather-front {
+  opacity: 0.85;
+  background-image: url("snow.png");
+  background-size: 125px 127px;
+  background-repeat: repeat;
+  animation: snowFall 4.2s linear infinite;
+}
+
+/* 🌫️ ТУМАН */
+.battle-row[data-row="ranged"].weather-active .weather-back {
+  opacity: 0.9;
+  background: rgba(25, 40, 65, 0.25) url("clouds.png") center / 100% 100% no-repeat;
+}
+
+@keyframes fogScroll {
+  from { transform: translateX(0); }
+  to   { transform: translateX(-50%); }
+}
+
+.battle-row[data-row="ranged"].weather-active .weather-front {
+  width: 200%;
+  opacity: 0.65;
+  background-image: url("fog.png");
+  background-size: 50% 100%;
+  background-repeat: repeat-x;
+  animation: fogScroll 16s linear infinite;
+}
+
+/* 🌧️ ЛИВЕНЬ */
+.battle-row[data-row="siege"].weather-active .weather-back {
+  opacity: 0.95;
+  background: rgba(15, 25, 45, 0.42) url("clouds.png") center / 100% 100% no-repeat;
+}
+
+@keyframes rainFall {
+  from { background-position: 0 0; }
+  to   { background-position: 0 200px; }
+}
+
+.battle-row[data-row="siege"].weather-active .weather-front {
+  opacity: 0.65;
+  background-image: url("rain.png");
+  background-size: 550px 200px;
+  background-repeat: repeat;
+  animation: rainFall 0.48s linear infinite;
+}
+
+.battle-row.horn-active {
+  box-shadow: inset 0 0 18px rgba(255, 224, 102, 0.6);
+}
+
+@keyframes scorchBoom {
+  0%   { background: rgba(255, 90, 30, 0.65); box-shadow: inset 0 0 30px #ff5400; }
+  100% { background: transparent; box-shadow: none; }
+}
+
+.battle-row.scorch-flash {
+  animation: scorchBoom 0.65s ease-out;
+}
+
+/* СОЛНЫШКИ */
+.row-score {
+  position: absolute;
+  left: -0.35%;
+  top: 53%;
+  transform: translateY(-50%);
+  width: 5.1%;
+  aspect-ratio: 1;
+  color: #3a1f0d;
+  font-weight: 900;
+  font-size: clamp(13px, 1.3vw, 20px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-shadow: 0 0 4px rgba(255, 240, 180, 0.9);
+  pointer-events: none;
+}
+
+.row-bot-siege .row-score     { top: 53%; }
+.row-bot-ranged .row-score    { top: 58%; }
+.row-bot-melee .row-score     { top: 53%; }
+.row-player-melee .row-score  { top: 53%; }
+.row-player-ranged .row-score { top: 48%; }
+.row-player-siege .row-score  { top: 46%; }
+
+.row-cards {
+  margin-left: 19.0%;
+  width: 80.2%;
+  height: 92%;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 2px 4px;
+}
+
+/* РУКА ИГРОКА */
+.hand-row {
+  position: absolute;
+  left: 28.1%;
+  top: 85.6%;
+  width: 57.8%;
+  height: 12.4%;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 4px;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+/* ПРАВАЯ КОЛОНКА */
+.pile-box {
+  position: absolute;
+  width: 8.4%;
+  height: 20.2%;
+  border-radius: 6px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 2px;
+  font-size: clamp(9px, 0.72vw, 12px);
+  text-align: center;
+  color: #f3dfb6;
+}
+
+.pile-box strong {
+  font-size: clamp(15px, 1.4vw, 23px);
+  color: #ffd57e;
+}
+
+.pile-bot-deck     { left: 89.8%; top: 1.8%; }
+.pile-bot-grave    { left: 89.8%; top: 23.0%; }
+.pile-player-grave { left: 90.0%; top: 59.0%; }
+.pile-player-deck  { left: 90.0%; top: 80.0%; }
+
+.mid-controls {
+  position: absolute;
+  left: 88.4%;
+  top: 42.0%;
+  width: 11.2%;
+  height: 15.5%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+
+.round-info {
+  text-align: center;
+  font-weight: bold;
+  font-size: clamp(11px, 0.9vw, 15px);
+  color: #ffd57e;
+  text-shadow: 0 1px 3px #000;
+}
+
+.restart-btn {
+  padding: 3px 8px;
+  background: #5b437a;
+  color: #fff;
+  border: 1px solid #d4af37;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: clamp(9px, 0.7vw, 12px);
+}
+
+.restart-btn:hover { background: #705396; }
+
+.mini-tools {
+  display: flex;
+  gap: 3px;
+  justify-content: center;
+}
+
+.mini-btn {
+  width: clamp(20px, 1.6vw, 26px);
+  height: clamp(20px, 1.6vw, 26px);
+  background: rgba(36, 23, 52, 0.85);
+  color: #f7eed6;
+  border: 1px solid #b89250;
+  border-radius: 5px;
+  font-size: clamp(10px, 0.8vw, 13px);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.mini-btn:hover { border-color: #ffd57e; background: #4a3366; }
+.mini-btn.off { opacity: 0.45; }
+
+/* КАРТА (КОНСТРУКТОР ИЗ ТВОИХ СЛОЁВ) */
+@keyframes cardFlyIn {
+  0%   { opacity: 0; transform: translateY(-18px) scale(1.22); }
+  70%  { opacity: 1; transform: translateY(2px) scale(0.97); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.card {
+  height: 88%;
+  aspect-ratio: 0.74;
+  flex-shrink: 0;
+  border-radius: 6px;
+  cursor: pointer;
+  position: relative;
+  overflow: visible;
+  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.16s;
+  background: #2f2547;
+  border: 1px solid #9b7a44;
+}
+
+.card.f-equestria { background: linear-gradient(160deg, #274472 0%, #162442 100%); }
+.card.f-crystal   { background: linear-gradient(160deg, #523b70 0%, #2b1d40 100%); }
+.card.f-swarm     { background: linear-gradient(160deg, #224d43 0%, #18232d 100%); }
+.card.f-clouds    { background: linear-gradient(160deg, #28365c 0%, #141b30 100%); }
+.card.f-neutral   { background: linear-gradient(160deg, #4b3d38 0%, #261e1b 100%); }
+.card.special     { background: linear-gradient(160deg, #27495e 0%, #142736 100%); }
+
+.card.card-enter {
+  animation: cardFlyIn 0.36s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.hand-row .card:hover {
+  transform: translateY(-6px) scale(1.07);
+  z-index: 5;
+}
+
+.battle-row .card:hover {
+  transform: translateY(-3px);
+  z-index: 5;
+}
+
+.card.selected {
+  transform: translateY(-8px) scale(1.09);
+  box-shadow: 0 0 12px 2px #72efdd;
+  z-index: 6;
+}
+
+.card.just-played {
+  box-shadow: 0 0 12px 3px #ffd166;
+}
+
+/* Арт персонажа (занимает верхнюю часть над плашкой) */
+.card-art {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 28%;
+  border-radius: 5px 5px 0 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.card-art img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+  display: block;
+}
+
+/* Флаг-лента чуть левее */
+.card-ribbon {
+  position: absolute;
+  left: -1%;
+  top: 4%;
+  width: 25%;
+  height: 80%;
+  object-fit: fill;
+  z-index: 5;
+  pointer-events: none;
+}
+
+/* Кружок силы и солнце Героев чуть левее */
+.card-power-badge {
+  position: absolute;
+  left: -6%;
+  top: -4%;
+  width: 35%;
+  aspect-ratio: 1;
+  z-index: 7;
+  pointer-events: none;
+}
+
+.card-power-badge.is-hero {
+  left: -8.5%;
+  top: -8%;
+  width: 54%;
+  aspect-ratio: 1.24;
+}
+
+.card-power-badge .power-bg {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+.card-power-num {
+  position: absolute;
+  left: 48%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  font-weight: 900;
+  font-size: clamp(9px, 0.8vw, 13px);
+  color: #241307;
+  line-height: 1;
+}
+
+.card-power-badge.is-hero .card-power-num {
+  left: 39.5%;
+  top: 55%;
+}
+
+.card-power-num.buffed   { color: #118a28; }
+.card-power-num.debuffed { color: #cc1b1b; }
+
+/* Значки ряда и способности чуть левее ровно по ленте */
+.card-circle-badge {
+  position: absolute;
+  left: 0.5%;
+  width: 26%;
+  aspect-ratio: 1;
+  z-index: 6;
+  pointer-events: none;
+}
+
+.card-circle-badge.badge-row { top: 30%; }
+.card-circle-badge.badge-ab  { top: 49%; }
+
+/* Спецкарты */
+.card-special-badge {
+  position: absolute;
+  left: -5%;
+  top: -4%;
+  width: 36%;
+  aspect-ratio: 1;
+  z-index: 7;
+  pointer-events: none;
+}
+
+.badge-bg {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+.badge-icon {
+  position: absolute;
+  left: 48%;
+  top: 50%;
+  width: 64%;
+  height: 64%;
+  transform: translate(-50%, -50%);
+  object-fit: contain;
+}
+
+.card-special-badge .badge-icon {
+  left: 48%;
+}
+
+/* Плашка ровно по краям низа карты + текст по центру */
+.card-nameplate {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 31%;
+  z-index: 4;
+  border-radius: 0 0 5px 5px;
+  overflow: hidden;
+  background: url("ui/nameplate.png") center / 114% 124% no-repeat;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 3px 4px;
+  pointer-events: none;
+}
+
+.card-nameplate span {
+  font-size: clamp(6.5px, 0.56vw, 9.5px);
+  font-weight: 800;
+  color: #2b170b;
+  text-align: center;
+  line-height: 1.04;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+/* ТУЛТИП КАРТЫ У КУРСОРА */
+.card-tooltip {
+  position: fixed;
+  z-index: 95;
+  pointer-events: none;
+  max-width: 240px;
+  background: rgba(24, 15, 36, 0.95);
+  border: 2px solid #d4af37;
+  border-radius: 8px;
+  padding: 8px 10px;
+  font-size: 12px;
+  color: #f7eed6;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.7);
+}
+
+.card-tooltip.hidden { display: none; }
+.card-tooltip strong { color: #ffd57e; display: block; margin-bottom: 3px; }
+.card-tooltip span { color: #9be7ff; font-size: 11px; display: block; margin-bottom: 4px; }
+
+.target-highlight {
+  outline: 3px dashed #72efdd;
+  background: rgba(114, 239, 221, 0.22) !important;
+  cursor: pointer;
+}
+
+.clickable { cursor: pointer; }
+
+/* МОДАЛКИ */
+.modal {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.78);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+}
+
+.modal.hidden { display: none; }
+
+@keyframes modalPop {
+  from { opacity: 0; transform: scale(0.92); }
+  to   { opacity: 1; transform: scale(1); }
+}
+
+.modal-content {
+  background: #2c2038;
+  border: 3px solid #d4af37;
+  border-radius: 12px;
+  padding: 20px;
+  max-width: 720px;
+  width: 94%;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  animation: modalPop 0.22s ease-out;
+}
+
+.faction-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.faction-card {
+  background: #3d2e52;
+  border: 2px solid #b89250;
+  border-radius: 10px;
+  padding: 12px;
+  cursor: pointer;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  transition: 0.15s;
+}
+
+.faction-card:hover {
+  border-color: #72efdd;
+  transform: translateY(-2px);
+}
+
+.faction-card h3 { color: #ffd57e; font-size: 15px; }
+.faction-card p { font-size: 12px; opacity: 0.9; line-height: 1.3; }
+
+.modal-cards {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  max-height: 300px;
+  overflow-y: auto;
+  padding: 6px;
+}
+
+.modal-cards .card {
+  width: 82px;
+  height: 104px;
+}
+
+.log-list {
+  text-align: left;
+  max-height: 260px;
+  overflow-y: auto;
+  font-size: 13px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 6px;
+  background: #20162b;
+  border-radius: 8px;
+}
+
+.modal-actions button {
+  padding: 9px 18px;
+  background: #d4af37;
+  color: #1f1410;
+  border: none;
+  border-radius: 6px;
+  font-weight: bold;
+  cursor: pointer;
+  margin: 0 4px;
+}
+
+/* КРУПНЫЙ ПРОСМОТР КАРТЫ ПО ПКМ (КАК В ВЕДЬМАКЕ) */
+.card-preview-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(10, 6, 16, 0.78);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  z-index: 150;
+  cursor: pointer;
+}
+
+.card-preview-overlay.hidden { display: none; }
+
+@keyframes bigCardZoom {
+  from { opacity: 0; transform: scale(0.84) rotateY(22deg); }
+  to   { opacity: 1; transform: scale(1) rotateY(0deg); }
+}
+
+.big-card {
+  position: relative;
+  width: 270px;
+  height: 365px;
+  border-radius: 12px;
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.88), 0 0 25px rgba(212, 175, 55, 0.35);
+  animation: bigCardZoom 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+  cursor: default;
+  border: 2px solid #c9a65b;
+  background: #2f2547;
+  overflow: visible;
+}
+
+.big-card.f-equestria { background: linear-gradient(160deg, #274472 0%, #162442 100%); }
+.big-card.f-crystal   { background: linear-gradient(160deg, #523b70 0%, #2b1d40 100%); }
+.big-card.f-swarm     { background: linear-gradient(160deg, #224d43 0%, #18232d 100%); }
+.big-card.f-clouds    { background: linear-gradient(160deg, #28365c 0%, #141b30 100%); }
+.big-card.f-neutral   { background: linear-gradient(160deg, #4b3d38 0%, #261e1b 100%); }
+.big-card.special     { background: linear-gradient(160deg, #27495e 0%, #142736 100%); }
+
+.big-card .card-power-num {
+  font-size: 32px;
+}
+
+.big-card .card-power-badge.is-hero .card-power-num {
+  left: 39.5%;
+  top: 55%;
+}
+
+.big-card .card-nameplate {
+  border-radius: 0 0 10px 10px;
+}
+
+.big-card .card-nameplate span {
+  font-size: 20px;
+}
+
+.big-card-desc-box {
+  max-width: 340px;
+  background: rgba(24, 15, 36, 0.94);
+  border: 2px solid #d4af37;
+  border-radius: 10px;
+  padding: 10px 14px;
+  text-align: center;
+  color: #f7eed6;
+  cursor: default;
+}
+
+.big-card-desc-box strong {
+  display: block;
+  color: #9be7ff;
+  font-size: 13px;
+  margin-bottom: 4px;
+}
+
+.big-card-desc-box p {
+  font-size: 13px;
+  line-height: 1.35;
+}
+
+/* Цитаты: на столе скрыты, на большой карте видны прямо на плашке */
+.card-quote {
+  display: none;
+}
+
+.big-card .card-nameplate {
+  flex-direction: column;
+  gap: 3px;
+  padding: 6px 14px;
+}
+
+.big-card .card-nameplate .card-name-text {
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.05;
+}
+
+.big-card .card-quote {
+  display: block;
+  font-size: 11px;
+  font-style: italic;
+  font-weight: 400;
+  color: #543722;
+  text-align: center;
+  line-height: 1.18;
+  max-width: 96%;
+}
+
+.preview-hint {
+  font-size: 13px;
+  color: #d8c8e8;
+  opacity: 0.85;
+}

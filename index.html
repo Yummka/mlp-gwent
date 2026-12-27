@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Little Gwent</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@500;700&family=Philosopher:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <audio id="bg-music" src="music.mp3" loop preload="auto"></audio>
+
+  <div class="board" id="board">
+    <!-- Всплывающая подсказка / последнее событие поверх стола -->
+    <div class="toast-banner hidden-toast" id="toast-banner"></div>
+
+    <!-- Анимация Ясного неба -->
+    <div class="clear-sky-fx" id="clear-sky-fx">
+      <img class="clear-sky-sun" src="sun.png" alt="" />
+    </div>
+
+    <!-- ЛИДЕР БОТА -->
+    <div class="leader-slot" id="bot-leader" title="Лидер противника">
+      <span class="slot-label">Лидер бота</span>
+      <small id="bot-leader-name">—</small>
+    </div>
+
+    <!-- СТАТЫ БОТА -->
+    <div class="hud-box bot-hud">
+      <div class="hud-top">
+        <span class="faction-tag" id="bot-faction-tag">Фракция</span>
+        <span class="status-badge" id="bot-status">Ждёт</span>
+      </div>
+      <div class="stats-row">
+        <div class="total-score" id="bot-total">0</div>
+        <div class="gems" id="bot-gems"></div>
+      </div>
+    </div>
+
+    <!-- ПОГОДА -->
+    <div class="weather-slot" id="weather-slot">
+      <div class="weather-cards" id="weather-cards">Ясно</div>
+    </div>
+
+    <!-- СТАТЫ ИГРОКА И КНОПКА ПАС -->
+    <div class="hud-box player-hud">
+      <div class="hud-top">
+        <span class="faction-tag" id="player-faction-tag">Фракция</span>
+        <span class="status-badge" id="player-status">Твой ход</span>
+      </div>
+      <div class="stats-row">
+        <div class="total-score" id="player-total">0</div>
+        <div class="gems" id="player-gems"></div>
+        <button class="pass-btn" id="pass-btn">ПАС</button>
+      </div>
+    </div>
+
+    <!-- ЛИДЕР ИГРОКА -->
+    <button class="leader-slot clickable" id="player-leader">
+      <span class="slot-label">Лидер</span>
+      <small id="player-leader-name">—</small>
+    </button>
+
+    <!-- 6 РЯДОВ СТОЛА -->
+    <div class="battle-row row-bot-siege" data-owner="bot" data-row="siege">
+      <div class="row-score" id="score-bot-siege">0</div>
+      <div class="row-cards" id="cards-bot-siege"></div>
+    </div>
+
+    <div class="battle-row row-bot-ranged" data-owner="bot" data-row="ranged">
+      <div class="row-score" id="score-bot-ranged">0</div>
+      <div class="row-cards" id="cards-bot-ranged"></div>
+    </div>
+
+    <div class="battle-row row-bot-melee" data-owner="bot" data-row="melee">
+      <div class="row-score" id="score-bot-melee">0</div>
+      <div class="row-cards" id="cards-bot-melee"></div>
+    </div>
+
+    <div class="battle-row row-player-melee" data-owner="player" data-row="melee">
+      <div class="row-score" id="score-player-melee">0</div>
+      <div class="row-cards" id="cards-player-melee"></div>
+    </div>
+
+    <div class="battle-row row-player-ranged" data-owner="player" data-row="ranged">
+      <div class="row-score" id="score-player-ranged">0</div>
+      <div class="row-cards" id="cards-player-ranged"></div>
+    </div>
+
+    <div class="battle-row row-player-siege" data-owner="player" data-row="siege">
+      <div class="row-score" id="score-player-siege">0</div>
+      <div class="row-cards" id="cards-player-siege"></div>
+    </div>
+
+    <!-- РУКА ИГРОКА -->
+    <div class="hand-row" id="player-hand"></div>
+
+    <!-- ПРАВАЯ КОЛОНКА -->
+    <div class="pile-box pile-bot-deck">
+      <span>Колода</span>
+      <strong id="bot-deck-count">0</strong>
+    </div>
+
+    <div class="pile-box pile-bot-grave clickable" id="bot-grave-btn" title="Посмотреть сброс бота">
+      <span>Сброс</span>
+      <strong id="bot-grave-count">0</strong>
+    </div>
+
+    <div class="mid-controls">
+      <div class="round-info" id="round-info">Раунд 1</div>
+      <button class="restart-btn" id="restart-btn">Новая игра</button>
+      <div class="mini-tools">
+        <button class="mini-btn" id="btn-music" title="Музыка вкл/выкл">🎵</button>
+        <button class="mini-btn" id="btn-sfx" title="Звуки вкл/выкл">🔊</button>
+        <button class="mini-btn" id="btn-log" title="Журнал боя">📜</button>
+        <button class="mini-btn" id="btn-fullscreen" title="Полный экран">⛶</button>
+      </div>
+    </div>
+
+    <div class="pile-box pile-player-grave clickable" id="player-grave-btn" title="Посмотреть свой сброс">
+      <span>Сброс</span>
+      <strong id="player-grave-count">0</strong>
+    </div>
+
+    <div class="pile-box pile-player-deck">
+      <span>Колода</span>
+      <strong id="player-deck-count">0</strong>
+    </div>
+  </div>
+
+  <!-- Всплывающее описание карты у курсора -->
+  <div class="card-tooltip hidden" id="card-tooltip"></div>
+
+
+  <!-- Большой просмотр карты по правой кнопке мыши (как в Ведьмаке) -->
+  <div class="card-preview-overlay hidden" id="card-preview-overlay">
+    <div class="big-card" id="big-card"></div>
+    <div class="preview-hint">Нажми в любое место или Esc, чтобы закрыть</div>
+  </div>
+
+
+  <!-- Модальное окно -->
+  <div class="modal hidden" id="modal">
+    <div class="modal-content">
+      <h2 id="modal-title">Заголовок</h2>
+      <p id="modal-text"></p>
+      <div class="modal-extra" id="modal-extra"></div>
+      <div class="modal-cards" id="modal-cards"></div>
+      <div class="modal-actions" id="modal-actions"></div>
+    </div>
+  </div>
+
+  <script src="cards.js"></script>
+  <script src="audio.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
