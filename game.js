@@ -36,10 +36,11 @@ document.addEventListener("fullscreenchange", () => {
 });
 
 // Закрытие крупного просмотра карты (клик или Esc)
+let previewOpenedAt = 0;
 const previewOverlay = document.getElementById("card-preview-overlay");
-previewOverlay.addEventListener("click", () => previewOverlay.classList.add("hidden"));
-document.addEventListener("keydown", (e) => {
-  if (e.key === "Escape") previewOverlay.classList.add("hidden");
+previewOverlay.addEventListener("click", () => {
+  if (Date.now() - previewOpenedAt < 350) return;
+  previewOverlay.classList.add("hidden");
 });
 
 function buildCardInnerHtml(card, displayedPower, powerClass) {
@@ -107,6 +108,7 @@ const artHtml = card.img
 
 
 function openBigCardPreview(card, currentPower) {
+  previewOpenedAt = Date.now();
   hideCardTooltip();
   const powerVal = currentPower !== undefined ? currentPower : card.power;
   const pClass = powerVal > card.power ? "buffed" : powerVal < card.power ? "debuffed" : "";
@@ -1139,6 +1141,34 @@ function createCardElement(card, displayedPower, powerClass) {
     openBigCardPreview(card, displayedPower);
   });
 
+  // Долгое нажатие пальцем на телефоне (вместо ПКМ)
+  let pressTimer = null;
+  let longPressTriggered = false;
+
+  el.addEventListener("touchstart", () => {
+    longPressTriggered = false;
+    pressTimer = setTimeout(() => {
+      longPressTriggered = true;
+      openBigCardPreview(card, displayedPower);
+    }, 450);
+  }, { passive: true });
+
+  el.addEventListener("touchmove", () => {
+    clearTimeout(pressTimer);
+  }, { passive: true });
+
+  el.addEventListener("touchend", () => {
+    clearTimeout(pressTimer);
+  });
+
+  el.addEventListener("click", (e) => {
+    if (longPressTriggered) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      longPressTriggered = false;
+    }
+  }, true);
+  
   return el;
 }
 
