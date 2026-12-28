@@ -29,7 +29,8 @@
     </div>
 
     <!-- ЛИДЕР БОТА -->
-    <div class="leader-slot" id="bot-leader" title="Лидер противника">
+    <div class="leader-slot" id="bot-leader" title="Лидер противника (ПКМ — крупно)">
+      <img class="leader-portrait" id="bot-leader-img" alt="" onerror="this.style.display='none'" />
       <span class="slot-label">Лидер бота</span>
       <small id="bot-leader-name">—</small>
     </div>
@@ -65,11 +66,12 @@
     </div>
 
     <!-- ЛИДЕР ИГРОКА -->
-    <button class="leader-slot clickable" id="player-leader">
+    <button class="leader-slot clickable" id="player-leader" title="Нажми, чтобы использовать (ПКМ — крупно)">
+      <img class="leader-portrait" id="player-leader-img" alt="" onerror="this.style.display='none'" />
       <span class="slot-label">Лидер</span>
       <small id="player-leader-name">—</small>
     </button>
-
+    
     <!-- 6 РЯДОВ СТОЛА -->
     <div class="battle-row row-bot-siege" data-owner="bot" data-row="siege">
       <div class="row-score" id="score-bot-siege">0</div>

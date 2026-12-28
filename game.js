@@ -45,6 +45,15 @@ previewOverlay.addEventListener("click", () => {
 });
 
 function buildCardInnerHtml(card, displayedPower, powerClass) {
+  if (card.isLeader) {
+    const artHtml = card.img ? `<div class="card-art"><img src="${card.img}" alt="" style="object-position:center top"></div>` : `<div class="card-art"></div>`;
+    const quoteHtml = card.quote ? `<div class="card-quote">${card.quote}</div>` : "";
+    return `
+      ${artHtml}
+      <img class="card-ribbon" src="ui/ribbon_${card.faction}.png" alt="" onerror="this.style.display='none'">
+      <div class="card-nameplate"><span class="card-name-text">${card.name}</span>${quoteHtml}</div>
+    `;
+  }
   const isHero = card.ability === "hero";
   const isSpecial = !!card.type; // Погода, Казнь, Рог, Чучело — без флага
   const hasRibbon = !isSpecial && card.faction && card.faction !== "neutral";
@@ -124,6 +133,7 @@ function openBigCardPreview(card, currentPower) {
   if (oldBox) oldBox.remove();
 
   const rowBadge =
+    card.isLeader ? "👑 Лидер фракции" :
     card.row === "melee" ? "⚔️ Ближний бой" :
     card.row === "ranged" ? "🏹 Дальнобойный ряд" :
     card.row === "siege" ? "🏰 Осадный ряд" :
@@ -172,6 +182,89 @@ function triggerClearSkyFx() {
   el.classList.remove("active");
   void el.offsetWidth;
   el.classList.add("active");
+}
+
+function triggerRainboomFx(owner, rowName) {
+  const rowEl = document.querySelector(`.battle-row[data-owner="${owner}"][data-row="${rowName}"]`);
+  if (!rowEl) return;
+  const r = rowEl.getBoundingClientRect();
+
+  const fx = document.createElement("div");
+  fx.className = "rainboom-fx";
+  fx.style.left = `${r.left + r.width * 0.56}px`;
+  fx.style.top = `${r.top + r.height * 0.5}px`;
+  fx.innerHTML = `
+    <div class="rainboom-streak"></div>
+    <div class="rainboom-flash"></div>
+    <div class="rainboom-ring"></div>
+    <div class="rainboom-ring r2"></div>
+  `;
+  document.body.appendChild(fx);
+  setTimeout(() => fx.remove(), 1150);
+}
+
+function triggerSpySmokeAtRect(rect) {
+  if (!rect) return;
+  const cx = rect.left + rect.width / 2;
+  const cy = rect.top + rect.height / 2;
+
+  for (let i = 0; i < 11; i++) {
+    const puff = document.createElement("div");
+    puff.className = "smoke-puff";
+    const size = 26 + Math.random() * 34;
+    puff.style.width = `${size}px`;
+    puff.style.height = `${size}px`;
+    puff.style.left = `${cx - size / 2}px`;
+    puff.style.top = `${cy - size / 2}px`;
+    document.body.appendChild(puff);
+
+    const angle = (Math.PI * 2 * i) / 11 + (Math.random() - 0.5) * 0.5;
+    const dist = 28 + Math.random() * 48;
+    const tx = Math.cos(angle) * dist;
+    const ty = Math.sin(angle) * dist - 10;
+
+    const anim = puff.animate(
+      [
+        { transform: "translate(0, 0) scale(0.35)", opacity: 0.9 },
+        { transform: `translate(${tx * 0.6}px, ${ty * 0.6}px) scale(1.25)`, opacity: 0.72 },
+        { transform: `translate(${tx}px, ${ty}px) scale(1.9)`, opacity: 0 }
+      ],
+      {
+        duration: 750 + Math.random() * 320,
+        easing: "cubic-bezier(0.22, 1, 0.36, 1)",
+        delay: Math.random() * 90
+      }
+    );
+    anim.onfinish = () => puff.remove();
+    setTimeout(() => puff.remove(), 1300);
+  }
+}
+
+function updateLeaderPortrait(imgId, src) {
+  const img = document.getElementById(imgId);
+  if (!img || !src) return;
+  if (img.dataset.currentSrc !== src) {
+    img.dataset.currentSrc = src;
+    img.style.display = "block";
+    img.src = src;
+  }
+}
+
+function openLeaderPreview(factionId) {
+  const f = FACTIONS[factionId];
+  if (!f) return;
+  openBigCardPreview({
+    id: `leader_${f.id}`,
+    faction: f.id,
+    isLeader: true,
+    name: f.leaderName.split(":")[0],
+    power: 0,
+    ability: "leader",
+    label: "Карта лидера",
+    img: f.leaderImg,
+    quote: f.leaderQuote,
+    desc: f.leaderDesc
+  });
 }
 
 function logEvent(text) {
@@ -475,6 +568,7 @@ function playUnitCard(owner, card, targetRow, startRect = null) {
   SoundManager.playSfx(card.ability === "horn_unit" ? "horn" : "card");
 
   if (card.ability === "spy") {
+    state.pendingSmokeUid = card.uid;
     state[opponent].rows[targetRow].push(card);
     drawCards(owner, 2);
     logEvent(`${actor}: 🕵️ ${card.name} (шпион +2 карты).`);
@@ -758,6 +852,7 @@ function handleRowClick(owner, rowName) {
     state.player.horns[rowName] = true;
     state.lastPlayedUids = [];
     SoundManager.playSfx("horn");
+    triggerRainboomFx("player", rowName);
     logEvent(`🎺 Ты сыграла ${card.name} на ряд (${rowName}).`);
     finishTurn("player");
     return;
@@ -818,6 +913,15 @@ document.getElementById("weather-slot").addEventListener("click", () => {
     logEvent(`🌨️ Ты вызвала погоду: ${card.name}.`);
   }
   finishTurn("player");
+});
+
+document.getElementById("player-leader").addEventListener("contextmenu", (e) => {
+  e.preventDefault();
+  if (state) openLeaderPreview(state.player.faction);
+});
+document.getElementById("bot-leader").addEventListener("contextmenu", (e) => {
+  e.preventDefault();
+  if (state) openLeaderPreview(state.bot.faction);
 });
 
 document.getElementById("player-leader").addEventListener("click", () => {
@@ -920,6 +1024,7 @@ if (bf === "equestria" && state.weather.length > 0) {
         state.weather = [];
         triggerClearSkyFx();
         SoundManager.playSfx("horn");
+        triggerRainboomFx("bot", bestRow);
         logEvent("👑 Бот нажал Селестию — снял погоду!");
         finishTurn("bot");
         return;
@@ -1193,6 +1298,8 @@ function render() {
   document.getElementById("bot-faction-tag").textContent = FACTIONS[state.bot.faction].name;
   document.getElementById("player-leader-name").textContent = FACTIONS[state.player.faction].leaderName;
   document.getElementById("bot-leader-name").textContent = FACTIONS[state.bot.faction].leaderName;
+  updateLeaderPortrait("player-leader-img", FACTIONS[state.player.faction].leaderImg);
+  updateLeaderPortrait("bot-leader-img", FACTIONS[state.bot.faction].leaderImg);
 
   document.getElementById("player-total").textContent = getTotalScore("player");
   document.getElementById("bot-total").textContent = getTotalScore("bot");
@@ -1282,6 +1389,14 @@ function render() {
 
   // Запускаем полёты карт после отрисовки
   Object.entries(state.flightSources).forEach(([uid, info]) => {
+    if (state.pendingSmokeUid) {
+    const smokeUid = state.pendingSmokeUid;
+    state.pendingSmokeUid = null;
+    setTimeout(() => {
+      const spyEl = document.querySelector(`[data-uid="${smokeUid}"]`);
+      if (spyEl) triggerSpySmokeAtRect(spyEl.getBoundingClientRect());
+    }, 260);
+  }
     const targetEl = document.querySelector(`[data-uid="${uid}"]`);
     if (targetEl && info.rect) {
       launchFlightGhost(targetEl, info.rect, info.flip);

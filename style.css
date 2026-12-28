@@ -1094,6 +1094,127 @@ html, body {
   font-size: 52px;
 }
 
+/* === ПОРТРЕТЫ НА КАРТАХ ЛИДЕРОВ === */
+.leader-slot {
+  overflow: hidden;
+}
+
+.leader-portrait {
+  position: absolute;
+  inset: 3px;
+  width: calc(100% - 6px);
+  height: calc(100% - 6px);
+  object-fit: cover;
+  object-position: center top;
+  border-radius: 4px;
+  z-index: 0;
+  pointer-events: none;
+  display: none;
+}
+
+.leader-slot.used .leader-portrait {
+  filter: grayscale(0.85) brightness(0.6);
+}
+
+.leader-slot .slot-label,
+.leader-slot small {
+  position: relative;
+  z-index: 2;
+}
+
+/* === ЭФФЕКТ «ЗВУКОВАЯ РАДУГА» === */
+.rainboom-fx {
+  position: fixed;
+  pointer-events: none;
+  z-index: 90;
+  transform: translate(-50%, -50%);
+}
+
+.rainboom-streak {
+  position: absolute;
+  top: 50%;
+  left: -45vw;
+  width: 90vw;
+  height: 18px;
+  transform: translateY(-50%) scaleY(0.2);
+  border-radius: 20px;
+  background: linear-gradient(
+    to bottom,
+    #ff3b3b 0% 16%,
+    #ff9900 16% 32%,
+    #ffe600 32% 48%,
+    #33dd55 48% 64%,
+    #22ccff 64% 80%,
+    #9955ff 80% 100%
+  );
+  filter: blur(2px) drop-shadow(0 0 12px rgba(255, 255, 255, 0.9));
+  animation: rainboomStreak 0.95s ease-out forwards;
+}
+
+@keyframes rainboomStreak {
+  0%   { opacity: 0; transform: translate(-40%, -50%) scaleY(0.4); }
+  20%  { opacity: 0.95; transform: translate(0%, -50%) scaleY(2.2); }
+  100% { opacity: 0; transform: translate(35%, -50%) scaleY(0.2); }
+}
+
+.rainboom-ring {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  transform: translate(-50%, -50%) scale(0.2);
+  box-shadow:
+    0 0 0 4px rgba(255, 59, 59, 0.85),
+    0 0 0 8px rgba(255, 165, 0, 0.85),
+    0 0 0 12px rgba(255, 230, 0, 0.85),
+    0 0 0 16px rgba(51, 221, 85, 0.85),
+    0 0 0 20px rgba(34, 204, 255, 0.85),
+    0 0 0 24px rgba(153, 85, 255, 0.85),
+    inset 0 0 20px #ffffff;
+  animation: rainboomRing 0.95s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.rainboom-ring.r2 {
+  animation-delay: 0.14s;
+  opacity: 0;
+}
+
+@keyframes rainboomRing {
+  0%   { opacity: 1; transform: translate(-50%, -50%) scale(0.25); }
+  65%  { opacity: 0.9; }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(4.8); }
+}
+
+.rainboom-flash {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 110px;
+  height: 110px;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(circle, #ffffff 0%, rgba(255, 255, 200, 0.8) 40%, transparent 75%);
+  animation: rainboomFlash 0.6s ease-out forwards;
+}
+
+@keyframes rainboomFlash {
+  0%   { opacity: 0; transform: translate(-50%, -50%) scale(0.4); }
+  20%  { opacity: 1; transform: translate(-50%, -50%) scale(1.6); }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(2.8); }
+}
+
+/* === ДЫМ ОТ ШПИОНА (КАК В ГВИНТЕ) === */
+.smoke-puff {
+  position: fixed;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 88;
+  background: radial-gradient(circle, rgba(210, 205, 225, 0.88) 0%, rgba(120, 110, 145, 0.6) 52%, transparent 78%);
+  filter: blur(2px);
+}
+
 @media (orientation: portrait) and (max-width: 900px) {
   .rotate-warning {
     display: flex;
