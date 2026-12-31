@@ -27,7 +27,7 @@ html, body {
   position: relative;
   width: min(100vw, calc(100vh * 1697 / 927));
   aspect-ratio: 1697 / 927;
-  background: #3d2a24 url("board.png") center / 100% 100% no-repeat;
+  background: #3d2a24 url("board2.png") center / 100% 100% no-repeat;
   overflow: hidden;
 }
 
@@ -475,7 +475,59 @@ html, body {
 }
 
 .battle-row.horn-active {
-  box-shadow: inset 0 0 18px rgba(255, 224, 102, 0.6);
+  box-shadow: inset 0 0 14px rgba(255, 224, 102, 0.35);
+}
+
+/* Подсветка и мини-карта «Звуковой радуги» ровно поверх твоего рожка слева */
+/* Подсветка и мини-карта «Звуковой радуги» ровно поверх рожка */
+.horn-slot-badge {
+  position: absolute;
+  left: 13.2%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  height: 93%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  z-index: 5;
+  pointer-events: none;
+  opacity: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: opacity 0.25s ease;
+}
+
+/* Индивидуальная подгонка под каждый из 6 рядов */
+.row-bot-siege .horn-slot-badge     { left: 13.2%; top: 50%; height: 93%; }
+.row-bot-ranged .horn-slot-badge    { left: 13.2%; top: 50%; height: 93%; }
+.row-bot-melee .horn-slot-badge     { left: 13.2%; top: 50%; height: 93%; }
+.row-player-melee .horn-slot-badge  { left: 13.2%; top: 49%; height: 93%; }
+.row-player-ranged .horn-slot-badge { left: 13.2%; top: 48%; height: 93%; }
+.row-player-siege .horn-slot-badge  { left: 13.2%; top: 46%; height: 93%; }
+
+.battle-row.horn-active .horn-slot-badge {
+  opacity: 1;
+  border: 3px solid #ffe066;
+  box-shadow: 0 0 14px 3px rgba(255, 215, 60, 0.85), inset 0 0 10px rgba(255, 230, 120, 0.45);
+}
+
+.battle-row.horn-special .horn-slot-badge {
+  background: rgba(24, 15, 36, 0.72) url("cards/horn.png") center / cover no-repeat;
+}
+
+.horn-mult {
+  position: absolute;
+  bottom: -6%;
+  right: -8%;
+  background: #d4af37;
+  color: #1f1410;
+  border: 2px solid #fff3b0;
+  border-radius: 10px;
+  padding: 1px 5px;
+  font-size: clamp(9px, 0.75vw, 12px);
+  font-weight: 900;
+  line-height: 1.1;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.65);
 }
 
 @keyframes scorchBoom {
@@ -513,15 +565,17 @@ html, body {
 .row-player-siege .row-score  { top: 46%; }
 
 .row-cards {
-  margin-left: 19.0%;
+  margin-left: 18.5%;
   width: 80.2%;
   height: 92%;
   display: flex;
   align-items: center;
+  justify-content: safe center;
   gap: 5px;
   overflow-x: auto;
   overflow-y: hidden;
-  padding: 2px 4px;
+  padding: 3px 6px;
+  padding-right: 17%;
 }
 
 /* РУКА ИГРОКА */
@@ -1231,6 +1285,7 @@ html, body {
 /* Горизонтальный экран телефона (малая высота) */
 @media (max-height: 540px) {
 /* Запрет выделения текста и меню «Скопировать / Перевести» на телефоне */
+/* Запрет выделения текста и меню «Скопировать / Перевести» на всех устройствах */
 html, body, .board, .card, .card *, .big-card, .big-card *, button, img {
   -webkit-user-select: none;
   -moz-user-select: none;
@@ -1239,14 +1294,13 @@ html, body, .board, .card, .card *, .big-card, .big-card *, button, img {
   -webkit-user-drag: none;
 }
 
-/* В горизонтальном режиме на телефоне НЕ растягиваем стол — держим нормальные пропорции */
+/* Горизонтальный экран телефона (малая высота) */
 @media (max-height: 540px) {
   .board {
     width: min(100vw, calc(100dvh * 1697 / 927));
     height: auto;
     aspect-ratio: 1697 / 927;
   }
-}
 
   .card-preview-overlay {
     flex-direction: row;
@@ -1327,4 +1381,258 @@ html, body, .board, .card, .card *, .big-card, .big-card *, button, img {
     padding: 0;
     font-size: clamp(8px, 1.3vw, 11px);
   }
+}
+}
+
+/* === ПУЛЬСАЦИЯ СТАТУСА «БОТ ДУМАЕТ...» === */
+@keyframes botThinkPulse {
+  0%, 100% { opacity: 1; box-shadow: 0 0 0 rgba(255, 213, 126, 0); }
+  50%      { opacity: 0.72; box-shadow: 0 0 10px rgba(255, 213, 126, 0.7); }
+}
+
+.status-badge.thinking {
+  background: #6b4e1e;
+  color: #ffe8a3;
+  animation: botThinkPulse 1.1s ease-in-out infinite;
+}
+
+/* === ИНТЕРАКТИВНОЕ ОБУЧЕНИЕ === */
+.tutorial-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 220;
+}
+
+.tutorial-overlay.hidden {
+  display: none;
+}
+
+.tutorial-backdrop {
+  position: fixed;
+  inset: 0;
+  background: transparent;
+  pointer-events: auto;
+}
+
+.tutorial-backdrop.dimmed {
+  background: rgba(8, 5, 16, 0.74);
+}
+
+@keyframes spotPulse {
+  0%, 100% { border-color: #ffd166; box-shadow: 0 0 0 9999px rgba(8, 5, 16, 0.74), 0 0 18px rgba(255, 209, 102, 0.85); }
+  50%      { border-color: #72efdd; box-shadow: 0 0 0 9999px rgba(8, 5, 16, 0.74), 0 0 26px rgba(114, 239, 221, 0.95); }
+}
+
+.tutorial-spot {
+  position: fixed;
+  border: 3px solid #ffd166;
+  border-radius: 12px;
+  pointer-events: none;
+  transition: left 0.28s ease, top 0.28s ease, width 0.28s ease, height 0.28s ease;
+  animation: spotPulse 1.8s ease-in-out infinite;
+}
+
+.tutorial-spot.hidden {
+  display: none;
+}
+
+.tutorial-box {
+  position: fixed;
+  z-index: 230;
+  width: min(350px, 90vw);
+  background: linear-gradient(160deg, #38274d 0%, #231832 100%);
+  border: 2px solid #d4af37;
+  border-radius: 12px;
+  padding: 14px 16px;
+  color: #f7eed6;
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.8);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  transition: left 0.25s ease, top 0.25s ease;
+}
+
+.tutorial-step-count {
+  font-size: 11px;
+  color: #9be7ff;
+  font-weight: 700;
+  letter-spacing: 0.4px;
+}
+
+.tutorial-box h3 {
+  font-size: 17px;
+  color: #ffd57e;
+}
+
+.tutorial-box p {
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.tutorial-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.tut-nav {
+  display: flex;
+  gap: 6px;
+}
+
+.tut-btn {
+  padding: 6px 11px;
+  background: #4e3769;
+  color: #f7eed6;
+  border: 1px solid #b89250;
+  border-radius: 7px;
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.tut-btn:hover:not(:disabled) {
+  background: #654887;
+}
+
+.tut-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.tut-btn.tut-next {
+  background: #d4af37;
+  color: #1f1410;
+  border-color: #fff3b0;
+}
+
+.tut-btn.tut-next:hover {
+  background: #e8c654;
+}
+
+.tut-btn.tut-skip {
+  background: transparent;
+  border-color: #7c648e;
+  color: #cbbad9;
+}
+
+.modal-tut-btn {
+  padding: 8px 16px;
+  background: #4a3366 !important;
+  color: #ffe8a3 !important;
+  border: 1px solid #d4af37 !important;
+}
+
+/* === ВЫБОР СЛОЖНОСТИ БОТА === */
+.difficulty-picker {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+
+.diff-btn {
+  padding: 6px 14px;
+  background: #352548;
+  color: #e8daf2;
+  border: 2px solid #7d6294;
+  border-radius: 20px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: 0.15s;
+}
+
+.diff-btn:hover {
+  border-color: #ffd57e;
+}
+
+.diff-btn.active {
+  background: #533a73;
+  border-color: #ffd166;
+  color: #fff3b0;
+  box-shadow: 0 0 10px rgba(255, 209, 102, 0.45);
+}
+
+/* === ОНЛАЙН-ЛОББИ === */
+.modal-online-btn {
+  padding: 8px 16px;
+  background: #2f7d44 !important;
+  color: #fff !important;
+  border: 1px solid #9be7ff !important;
+}
+
+.online-lobby-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  margin: 6px 0;
+}
+
+.join-row {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.room-input {
+  padding: 8px 12px;
+  width: 190px;
+  text-align: center;
+  text-transform: uppercase;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  background: #1d1429;
+  color: #ffd57e;
+  border: 2px solid #b89250;
+  border-radius: 8px;
+  user-select: text !important;
+  -webkit-user-select: text !important;
+}
+
+.online-action-btn {
+  padding: 8px 16px;
+  background: #533a73;
+  color: #ffe8a3;
+  border: 2px solid #d4af37;
+  border-radius: 8px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.online-action-btn:hover {
+  background: #6c4c94;
+}
+
+.room-code-box {
+  font-size: 34px;
+  font-weight: 900;
+  letter-spacing: 6px;
+  color: #ffd166;
+  background: #1c1326;
+  border: 3px solid #d4af37;
+  border-radius: 12px;
+  padding: 10px 22px;
+  display: inline-block;
+  user-select: text !important;
+  -webkit-user-select: text !important;
+}
+
+.online-link-hint {
+  font-size: 12px;
+  color: #9be7ff;
+  word-break: break-all;
+  margin-top: 6px;
+}
+
+.online-error {
+  color: #ff7b7b;
+  font-size: 13px;
+  min-height: 16px;
 }

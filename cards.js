@@ -61,6 +61,8 @@ const CARD_TEMPLATES = {
   horn:   { id: "horn",   faction: "neutral", name: "Звуковая радуга", power: 0, type: "horn", img: "cards/horn.png", quote: "«Десять секунд — и небо взорвётся красками.»", label: "Ряд ×2", desc: "Удваивает силу всех обычных карт в выбранном тобой ряду." },
   scorch: { id: "scorch", faction: "neutral", name: "Казнь", power: 0, type: "scorch", img: "cards/scorch.png", quote: "«Осторожно: сгорают самые сильные. Даже свои.»", label: "Сжечь макс.", desc: "Уничтожает самые сильные не-геройские карты на всём столе (включая твои!)." },
   decoy:  { id: "decoy",  faction: "neutral", name: "Чучело", power: 0, type: "decoy", img: "cards/decoy.png", quote: "«Показалось? Попробуй отличить копию!»", label: "Забрать карту", desc: "Меняется местами с твоей обычной картой на столе, возвращая её в руку." }
+
+  
 };
 
 const FACTIONS = {
@@ -141,4 +143,8 @@ function createDeckForFaction(factionId) {
     ...CARD_TEMPLATES[key],
     uid: `${key}_${index}_${Math.random().toString(36).slice(2, 7)}`
   }));
+}
+
+if (typeof module !== "undefined" && module.exports) {
+  module.exports = { CARD_TEMPLATES, FACTIONS, createDeckForFaction };
 }

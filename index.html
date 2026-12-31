@@ -149,6 +149,23 @@
     <div class="preview-hint">Нажми в любое место или Esc, чтобы закрыть</div>
   </div>
 
+<!-- Интерактивное обучение -->
+  <div class="tutorial-overlay hidden" id="tutorial-overlay">
+    <div class="tutorial-backdrop" id="tutorial-backdrop"></div>
+    <div class="tutorial-spot" id="tutorial-spot"></div>
+    <div class="tutorial-box" id="tutorial-box">
+      <div class="tutorial-step-count" id="tutorial-step-count">Шаг 1 / 9</div>
+      <h3 id="tutorial-title">Заголовок</h3>
+      <p id="tutorial-text">Текст</p>
+      <div class="tutorial-actions">
+        <button class="tut-btn tut-skip" id="tut-skip">Пропустить</button>
+        <div class="tut-nav">
+          <button class="tut-btn" id="tut-prev">← Назад</button>
+          <button class="tut-btn tut-next" id="tut-next">Далее →</button>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <!-- Модальное окно -->
   <div class="modal hidden" id="modal">
@@ -161,8 +178,10 @@
     </div>
   </div>
 
+  <script src="/socket.io/socket.io.js"></script>
   <script src="cards.js"></script>
   <script src="audio.js"></script>
+  <script src="online.js"></script>
   <script src="game.js"></script>
 </body>
 </html>
