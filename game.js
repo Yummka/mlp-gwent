@@ -1046,6 +1046,7 @@ function handleHandCardClick(card) {
 
   if (selectedCardUid === card.uid) {
     selectedCardUid = null;
+    updateSelectedPreview(null);
     showToast("Выбор отменён.");
   } else {
     selectedCardUid = card.uid;
@@ -1055,6 +1056,7 @@ function handleHandCardClick(card) {
     else if (card.type === "decoy") showToast("Нажми на свою обычную карту на столе.", true);
     else if (card.ability === "spy") showToast("Шпион! Нажми на подсвеченный ряд врага.", true);
     else showToast("Нажми на подсвеченный ряд, чтобы поставить карту.", true);
+    updateSelectedPreview(card)
   }
   render();
 }
@@ -1867,6 +1869,7 @@ function render() {
   if (!state) return;
   hideCardTooltip();
   const selected = getSelectedCard();
+  if (!selected) updateSelectedPreview(null);
 
   document.getElementById("player-faction-tag").textContent = FACTIONS[state.player.faction].name;
 
@@ -2002,6 +2005,24 @@ function render() {
 
   state.flightSources = {};
   state.flashRows = [];
+}
+function updateSelectedPreview(card) {
+  const previewEl = document.getElementById("selected-card-preview");
+  if (!previewEl) return;
+
+  if (!card) {
+    previewEl.classList.add("hidden");
+    previewEl.innerHTML = "";
+    return;
+  }
+
+  const pClass = "";
+  previewEl.className = `selected-card-preview card f-${card.faction || "neutral"}`;
+  if (card.ability === "hero") previewEl.classList.add("hero");
+  if (card.type) previewEl.classList.add("special");
+
+  previewEl.innerHTML = buildCardInnerHtml(card, card.power, pClass);
+  previewEl.classList.remove("hidden");
 }
 
 // Создаём слои погоды и кружок рога внутри каждого ряда
